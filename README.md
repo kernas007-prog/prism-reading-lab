@@ -2,7 +2,34 @@
 
 A Netlify + Neon lesson platform for B2+ macro-level IELTS reading training. This is the deployable source package, not a live hosted site.
 
-## Deploy (GitHub → Netlify → Neon)
+## Version 1.2.0 — Statement Functions (PAM)
+- A seventh PAM module, positioned directly after Topic: established fact, claim requiring support, personal opinion, and reasoned argument. Explicitly explains overlapping categories, verification, relevance, scope, and the difference between an unsupported claim and a supported conclusion.
+- Five guided model extracts (10 interactive questions); four new matching drills (16 pairs) for classification, matching claims to evidence, building arguments and evaluating support; six unfamiliar extracts (12 questions) in a separate independent transfer assessment. Total: 38 additional scored items. A fixed 18-minute assessment timer allows flexible use of time. Feedback is withheld until assessment submission; guided practice reveals reasons and textual evidence after each answer.
+- Consistent turquoise module accent, split-screen reading, high-contrast feedback, saved progress and resume, teacher feed, reports, CSV export and separate Statement Functions assessment score. Original PRISM and six-field PAM assessments retain their questions, answer keys, identifiers and scores. The overall PAM completion denominator rises from 21 to 27 units, and its leaderboard includes the new independent assessment; existing percentages/ranks may therefore change without any loss of recorded answers.
+- No database migration or new environment variables. New fields are stored in the existing optional `pam` JSONB state. The new guided module and matching drills are appended to preserve existing IDs. Back up the existing deployment before upgrading; do not reset the database.
+- Checks: `npm test` covers original content/scoring and all new questions, matching, assessment scoring, expiry, duplicate submission protection, and legacy-state compatibility. Simulated Chromium walkthrough checked all new guided items, four matching drills, assessment submission/resume, teacher feed, report and mobile layout. Live Neon/Netlify and actual multi-student classroom operation still require verification after redeployment.
+
+## Upgrade an existing deployment to Version 1.2.0 — PRISM + PAM
+**For Mr Sarsar's existing PRISM website:** use the same GitHub repository, Netlify project, Neon database, branch and environment variables. Do not create a new project or reset the database. Before changing the live site, retain a copy of the current source (or tag the current Git commit). If students are working, upgrade after the lesson.
+1. Extract the new ZIP. In the existing GitHub repository, upload the contents of the extracted folder, including `public/`, `netlify/`, `package.json`, `netlify.toml`, `test.cjs`, `pam-test.cjs`, and this README. Replace matching files; add the new PAM files. Commit to the branch connected to Netlify.
+2. Netlify should automatically build and publish the new commit. If automatic deployments are disabled, trigger a deploy from the existing project. No changes to `DATABASE_URL` or `TEACHER_PASSWORD` are needed.
+3. Open the existing URL in a fresh tab. Sign in as teacher. The orange Registration requests tab should still be present; a purple PAM Progress & submissions tab should now be visible. Switch to Student view and open the new PAM card on the learning dashboard.
+4. Test using a separate approved test student: submit a PAM matrix, check the teacher submission and report, sign out and sign back in, confirm original PRISM records and PAM responses, then verify the matching and final assessment workflow.
+5. If the deploy fails, restore the previous working deployment in Netlify. No destructive database migration is included; PAM uses a new optional `pam` object in the existing student JSONB state and optional timer settings. Original PRISM progress/ranking formulas, content and answer keys are preserved. Rolling back hides PAM rather than deleting its stored records.
+
+### Original Version 1.1.0 PAM content (retained)
+- Six modules: topic, communicative move, purpose, stance, linguistic clues, contextual paraphrasing.
+- Twenty communicative moves in the glossary, 30 guided extracts, 60 interactive questions, a stance spectrum, and four matching drills (16 pairs).
+- Ten separate integrated practice paragraphs, six questions each; evidence, explanations and paraphrasing feedback after submission. Twelve-minute advisory timer per paragraph.
+- Five new final assessment paragraphs, 30 questions; default 45-minute deadline with no instructional feedback until submission. Deadline enforced on server actions; if a student leaves, the result is committed on return/submission. Unanswered fields score zero at expiry.
+- Independent student progress, first-attempt marks, ranking, printable report, teacher progress tab, submissions, competency summary, individual inspection, timer controls and CSV export. Existing sign-in, approval, raised hands, logout and server-confirmed autosave reused.
+- Improved high-contrast feedback across both units: explicit correct-answer and incorrect-selected-answer labels.
+- Text remains left, questions right on larger screens; on narrow screens, panels stack for readability. Questions use paraphrased choices except literal evidence-selection tasks, where quoted evidence is intentional.
+
+### Version 1.1.0 verification
+`npm test` runs the original tests and additional PAM tests for question counts, evidence strings, scoring, legacy-state compatibility, duplicate submissions, persistence through JSON serialisation, and assessment cutoff. A Chromium walkthrough using an in-memory mock API checked teacher navigation, student preview, stance spectrum, matching, matrix submission and feedback, saving and resuming student responses, final assessment resume, and mobile layout. This is not a live Neon/Netlify test. Production authentication, actual persistence, simultaneous classroom traffic, and deployment still require a smoke test. As with Version 1.0.1, the source contains answer keys for feedback; this is a training platform, not a secure high-stakes exam system. The B2+ level and answer interpretations are authored instructional judgements, not externally validated CEFR calibration.
+
+## First-time deployment only (GitHub → Netlify → Neon)
 1. Unzip the archive. Create a **private** GitHub repository and upload the contents of the extracted folder (not a nested folder). `package.json`, `netlify.toml`, `public/` and `netlify/` must be in the repository root.
 2. In Neon, create a new project or choose a dedicated database for this lesson. Copy its pooled PostgreSQL connection string. Do not put it in GitHub or share it in chat.
 3. In Netlify, import the repository. The included `netlify.toml` specifies the publish directory and serverless functions. Netlify installs the `pg` dependency during its build.
